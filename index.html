@@ -385,40 +385,62 @@ function fetchSheetPage(offset, limit = 1000) {
 }
 
 /* Mengambil semua halaman sampai seluruh data diterima. */
+
+/* Mengambil halaman pertama, lalu halaman berikutnya secara paralel. */
 async function fetchAllSheetData() {
+
   const pageSize = 1000;
-  let offset = 0;
-  let total = null;
-  const records = [];
+  const parallelPages = 3;
 
-  do {
-    const result = await fetchSheetPage(offset, pageSize);
+  const first = await fetchSheetPage(0, pageSize);
 
-    if (total === null) {
-      total = Number(result.total);
-      if (!Number.isFinite(total) || total < 0) {
-        throw new Error("Jumlah total data API tidak valid.");
-      }
-    }
+  const total = Number(first.total);
 
-    records.push(...result.data);
-    console.log(
-      `Progres pemuatan: ${Math.min(offset + result.data.length,total)} dari ${total}`
+  if (!Number.isFinite(total) || total < 0) {
+    throw new Error("Jumlah total data API tidak valid.");
+  }
+
+  const records = [...first.data];
+
+  const offsets = [];
+
+  for (let offset = pageSize; offset < total; offset += pageSize) {
+    offsets.push(offset);
+  }
+
+  for (let i = 0; i < offsets.length; i += parallelPages) {
+
+    const batch = offsets.slice(i, i + parallelPages);
+
+    const pages = await Promise.all(
+      batch.map(offset => fetchSheetPage(offset, pageSize))
     );
 
-    // Cegah loop tak berujung jika API mengembalikan halaman kosong sebelum waktunya.
-    if (result.data.length === 0 && offset < total) {
-      throw new Error(
-        "API mengembalikan halaman kosong pada offset " + offset +
-        " sebelum semua data selesai dimuat."
-      );
-    }
+    pages.forEach(page => {
 
-    offset += result.data.length;
-    if (result.data.length < pageSize) break;
-  } while (offset < total);
+      if (!page.success || !Array.isArray(page.data)) {
+        throw new Error("Halaman data tidak valid.");
+      }
 
-  console.log("Selesai mengambil halaman. Jumlah baris diterima:", records.length);
+      records.push(...page.data);
+
+    });
+
+    console.log(
+      "Progres SQDT:",
+      Math.min(records.length, total),
+      "/",
+      total
+    );
+
+  }
+
+  if (records.length !== total) {
+    throw new Error(
+      `Jumlah data tidak sesuai. Diterima ${records.length}, seharusnya ${total}.`
+    );
+  }
+
   return records;
 }
 
