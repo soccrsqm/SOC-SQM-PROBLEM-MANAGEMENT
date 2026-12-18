@@ -172,6 +172,52 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
 }[c]));
 const uniq = a => [...new Set(a.map(s).filter(Boolean))].sort();
 
+// Pecah daftar comma dan pertahankan pasangan Region-Circle berdasarkan urutan.
+function splitComma(value) {
+  return [...new Set(String(value ?? "").split(/[,，]/).map(v => v.trim()).filter(Boolean))];
+}
+function pairRegionCircle(regionValue, circleValue) {
+  const regions = String(regionValue ?? "").split(/[,，]/).map(v=>v.trim()).filter(Boolean);
+  const circles = String(circleValue ?? "").split(/[,，]/).map(v=>v.trim()).filter(Boolean);
+  const pairs = [];
+  for (let i=0; i<Math.max(regions.length,circles.length); i++) {
+    pairs.push({region:regions[i] || "", circle:circles[i] || ""});
+  }
+  return pairs;
+}
+function buildBreakdowns(rows) {
+  const regions = new Map(), circles = new Map(), status = new Map(), traffic = new Map();
+  const pairWarnings = [];
+  rows.forEach((r,index) => {
+    const pairs = r.regionCirclePairs || [];
+    const regionNames = [...new Set(pairs.map(p=>p.region).filter(Boolean))];
+    const circleNames = [...new Set(pairs.map(p=>p.circle).filter(Boolean))];
+    const rawRegions = String(r.region || "").split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+    const rawCircles = String(r.circle || "").split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+    if (rawRegions.length !== rawCircles.length) pairWarnings.push(r.id || ("row-"+index));
+    const incidentKey = r.id || ("__row_"+index);
+    const trafficShare = regionNames.length ? r.traffic / regionNames.length : 0;
+    regionNames.forEach(name => {
+      if (!regions.has(name)) regions.set(name,new Set());
+      regions.get(name).add(incidentKey);
+      if (!status.has(name)) status.set(name,{open:new Set(),closed:new Set()});
+      status.get(name)[isClosed(r) ? "closed" : "open"].add(incidentKey);
+      traffic.set(name,(traffic.get(name)||0)+trafficShare);
+    });
+    circleNames.forEach(name => {
+      if (!circles.has(name)) circles.set(name,new Set());
+      circles.get(name).add(incidentKey);
+    });
+  });
+  const regionSummary = [...regions].map(([name,ids])=>({
+    name,total:ids.size,open:status.get(name).open.size,
+    closed:status.get(name).closed.size,traffic:traffic.get(name)||0
+  })).sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name));
+  const circleSummary = [...circles].map(([name,ids])=>({name,total:ids.size}))
+    .sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name));
+  return {regionSummary,circleSummary,pairWarnings};
+}
+
 function parseIncidentDate(value) {
   const raw = s(value);
   if (!raw) return null;
@@ -226,6 +272,7 @@ function norm(r) {
     branch: s(get(r, ["BRANCH / NODE","BRANCH/NODE","BRANCH"])),
     kab: s(get(r, ["KABUPATEN"])),
     region: s(get(r, ["REGION"])) || "Unknown",
+    regionCirclePairs: pairRegionCircle(get(r, ["REGION"]), get(r, ["CIRCLE"])),
     circle: s(get(r, ["CIRCLE"])) || "Unknown",
     rca: s(get(r, ["RCA"])) || "Unknown",
     mttr: s(get(r, ["MTTR"])),
@@ -292,9 +339,9 @@ function filtered(source = all, useMainDates = true) {
     (!to || (r.d && dateKey(r.d) <= to)) &&
     (!q || [r.id,r.sev,r.status,r.branch,r.kab,r.region,r.circle,r.rca].join(" ").toLowerCase().includes(q)) &&
     (!$("severityFilter").value || r.sev === $("severityFilter").value) &&
-    (!$("regionFilter").value || r.region === $("regionFilter").value) &&
+    (!$("regionFilter").value || (r.regionCirclePairs || []).some(p=>p.region === $("regionFilter").value)) &&
     (!$("statusFilter").value || r.status === $("statusFilter").value) &&
-    (!$("circleFilter").value || r.circle === $("circleFilter").value) &&
+    (!$("circleFilter").value || (r.regionCirclePairs || []).some(p=>p.circle === $("circleFilter").value)) &&
     (!$("rcaFilter").value || r.rca === $("rcaFilter").value) &&
     (!$("branchFilter").value || r.branch === $("branchFilter").value)
   );
@@ -334,39 +381,36 @@ function render() {
     data:[op.length,cl.length], backgroundColor:["#ff5364","#19c995"]
   }]);
 
-  const regs = uniq(rows.map(r=>r.region));
-  makeChart("regionOpenClose", "bar", regs, [
-    {label:"Open",data:regs.map(x=>rows.filter(r=>r.region===x&&!isClosed(r)).length),backgroundColor:"#ff5364"},
-    {label:"Closed",data:regs.map(x=>rows.filter(r=>r.region===x&&isClosed(r)).length),backgroundColor:"#19c995"}
+  const {regionSummary, circleSummary, pairWarnings} = buildBreakdowns(rows);
+  makeChart("regionOpenClose", "bar", regionSummary.map(x=>x.name), [
+    {label:"Open",data:regionSummary.map(x=>x.open),backgroundColor:"#ff5364"},
+    {label:"Closed",data:regionSummary.map(x=>x.closed),backgroundColor:"#19c995"}
   ], true);
-  const regc = count(rows, "region");
-  makeChart("region", "bar", Object.keys(regc), [{
-    label:"Incidents",data:Object.values(regc),backgroundColor:"#3697ff"
+  makeChart("region", "bar", regionSummary.map(x=>x.name), [{
+    label:"Unique SQDT",data:regionSummary.map(x=>x.total),backgroundColor:"#3697ff"
   }]);
+  const regc = Object.fromEntries(regionSummary.map(x=>[x.name,x.total]));
   const sv = uniq(rows.map(r=>r.sev));
   makeChart("sevOpenClose", "bar", sv, [
     {label:"Open",data:sv.map(x=>rows.filter(r=>r.sev===x&&!isClosed(r)).length),backgroundColor:"#ff5364"},
     {label:"Closed",data:sv.map(x=>rows.filter(r=>r.sev===x&&isClosed(r)).length),backgroundColor:"#19c995"}
   ], true);
-  const cir = count(rows, "circle");
-  makeChart("circle", "doughnut", Object.keys(cir), [{
-    data:Object.values(cir),backgroundColor:["#3697ff","#19c995","#ff9e43","#a78bfa","#21d4fd","#ff5364"]
+  makeChart("circle", "doughnut", circleSummary.map(x=>x.name), [{
+    data:circleSummary.map(x=>x.total),backgroundColor:["#3697ff","#19c995","#ff9e43","#a78bfa","#21d4fd","#ff5364"]
   }]);
   const rc = count(rows, "rca");
   makeChart("rca", "bar", Object.keys(rc).slice(0,10), [{
     data:Object.values(rc).slice(0,10),backgroundColor:["#3697ff","#19c995","#ff9e43","#a78bfa","#21d4fd","#ff5364","#ffd34d"]
   }]);
-  const tr = {};
-  rows.forEach(r => tr[r.region] = (tr[r.region] || 0) + r.traffic);
-  makeChart("traffic", "bar", Object.keys(tr), [{
-    label:"Traffic Loss (TB)",data:Object.values(tr),backgroundColor:"#21d4fd"
+  makeChart("traffic", "bar", regionSummary.map(x=>x.name), [{
+    label:"Allocated Traffic Loss (TB)",data:regionSummary.map(x=>x.traffic),backgroundColor:"#21d4fd"
   }]);
 
   $("i1").textContent = `${op.length} incident masih Open dari ${rows.length} incident terfilter.`;
   $("i2").textContent = mt.length
     ? `Rata-rata MTTR ${(mt.reduce((a,b)=>a+b,0)/mt.length).toFixed(2)} berdasarkan ${mt.length} nilai valid.`
     : "MTTR belum tersedia pada data terfilter.";
-  const top = Object.entries(regc).sort((a,b)=>b[1]-a[1])[0];
+  const top = regionSummary.length ? [regionSummary[0].name,regionSummary[0].total] : null;
   $("i3").textContent = top
     ? `Region ${top[0]} memiliki incident terbanyak (${top[1]}).`
     : "Belum ada data region.";
@@ -517,9 +561,9 @@ async function load() {
     }
 
     fill("severityFilter", uniq(all.map(r=>r.sev)));
-    fill("regionFilter", uniq(all.map(r=>r.region)));
+    fill("regionFilter", uniq(all.flatMap(r=>(r.regionCirclePairs||[]).map(p=>p.region))));
     fill("statusFilter", uniq(all.map(r=>r.status)));
-    fill("circleFilter", uniq(all.map(r=>r.circle)));
+    fill("circleFilter", uniq(all.flatMap(r=>(r.regionCirclePairs||[]).map(p=>p.circle))));
     fill("rcaFilter", uniq(all.map(r=>r.rca)));
     fill("branchFilter", uniq(all.map(r=>r.branch)));
 
@@ -531,11 +575,13 @@ async function load() {
     $("rowCount").textContent =
       `Menampilkan ${Math.min(500,filtered().length).toLocaleString("id-ID")} dari ${filtered().length.toLocaleString("id-ID")} baris terfilter · total data dimuat ${all.length.toLocaleString("id-ID")} · diperbarui ${stamp}`;
 
+    const diagnostics = buildBreakdowns(all);
     console.log("SQDT API berhasil:", {
-      barisDiterima: records.length,
-      insidenDitampilkan: all.length,
-      waktu: stamp
+      barisDiterima: records.length, insidenDitampilkan: all.length,
+      regionSummary: diagnostics.regionSummary, circleSummary: diagnostics.circleSummary,
+      pasanganRegionCircleTidakSeimbang: diagnostics.pairWarnings, waktu: stamp
     });
+    if (diagnostics.pairWarnings.length) console.warn("Jumlah item Region dan Circle tidak sama. Pasangan diproses berdasarkan urutan; item tanpa pasangan tidak masuk agregasi pasangan.", diagnostics.pairWarnings);
   } catch (error) {
     $("apiStatus").textContent = "Connection error";
     $("apiStatus").style.color = "#ff5364";
