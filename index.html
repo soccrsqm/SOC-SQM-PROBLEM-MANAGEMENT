@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
 :root{--bg:#071321;--panel:#0d1d30;--panel2:#10243a;--line:#203a56;--ink:#e6f0ff;--muted:#8da6c4;--blue:#3697ff;--cyan:#21d4fd;--green:#19c995;--red:#ff5364;--orange:#ff9e43;--yellow:#ffd34d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10243b 0,#071321 55%);color:var(--ink);font:13px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}.top{min-height:68px;background:linear-gradient(100deg,#07111f,#0b1b2d);border-bottom:1px solid #1d3048;display:flex;align-items:center;gap:14px;padding:10px 22px;color:#e8f1ff}.brandmark{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#1677ef,#19c9e8);display:grid;place-items:center;font-size:27px;box-shadow:0 0 24px #1685ff35}.brandtext strong{font-size:20px;letter-spacing:-.4px}.brandtext strong span{color:#64b7ff}.brandtext small{display:block;color:#91abc8;font-size:11px;margin-top:2px}.topmeta{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:10px;color:#90a8c5}.topmeta b{color:#e8f1ff}.live-dot,.side-mini i{width:7px;height:7px;border-radius:50%;background:#18d69b;display:inline-block;box-shadow:0 0 10px #18d69b70}.topdivider{height:24px;width:1px;background:#203852;margin:0 7px}.repo{padding:10px 22px;border-bottom:1px solid var(--line);color:#56a5ff;background:#091726;font-weight:700}.layout{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:calc(100vh - 88px)}aside.left{border-right:1px solid var(--line);padding:20px 10px;display:flex;flex-direction:column;gap:6px;background:#081624}aside.left a{padding:11px 12px;border-radius:7px;color:#9db3cd;text-decoration:none;font-weight:650}aside.left a:hover,aside.left a.active{background:#153456;color:#62b1ff;border-left:3px solid var(--blue)}.side-label{font-size:9px;letter-spacing:1.5px;color:#607c9c;padding:4px 12px 9px}.side-mini{margin:22px 2px 0;padding:12px 10px;border:1px solid #203b59;border-radius:8px;background:#0b1b2d}.side-mini b{display:block;font-size:9px;letter-spacing:.7px;color:#6f8bab;margin-bottom:10px}.side-mini span{display:block;font-size:11px;color:#c7d9ed}.side-mini small{display:block;color:#829bb8;font-size:9px;line-height:1.5;margin-top:7px}.sidefoot{margin-top:auto;padding:12px;color:var(--muted);font-size:11px;line-height:1.8}main{padding:18px;min-width:0}.heading{display:flex;align-items:center;gap:13px;margin-bottom:16px;flex-wrap:wrap}.shield{width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,#1677ef,#19c9e8);display:grid;place-items:center;font-size:25px}.heading h1{font-size:24px;margin:0}.heading p{color:var(--muted);margin:4px 0 0}.headright{margin-left:auto;display:flex;gap:9px}.btn{border:1px solid #28547d;border-radius:7px;padding:9px 12px;background:#1266c3;color:white;font-weight:750;cursor:pointer}.btn.secondary{background:#10243a;border-color:#29435e}.btn:disabled{opacity:.6;cursor:wait}.content{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:13px}.primary{min-width:0}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:12px}.card{background:linear-gradient(145deg,#10233a,#0b1b2c);border:1px solid #203b59;border-radius:9px;padding:13px;min-width:0;box-shadow:0 8px 22px #0002}.kpi{display:flex;align-items:center;gap:11px;min-height:98px}.bubble{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;color:white;font-size:20px;flex-shrink:0;box-shadow:0 0 20px #ffffff12}.red{background:linear-gradient(135deg,#ff4a5f,#c91f47)}.orange{background:linear-gradient(135deg,#ffb347,#f97316)}.green{background:linear-gradient(135deg,#20d69a,#059669)}.blue{background:linear-gradient(135deg,#5ab4ff,#1677ef)}.label{color:#9bb1cc;font-size:12px}.num{font-size:27px;font-weight:850;margin:4px 0}.trend{font-size:10px;color:#829bb8}.charts3{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:11px;margin-bottom:11px}.charts4{display:grid;grid-template-columns:1.25fr .9fr .9fr .8fr;gap:11px;margin-bottom:11px}.charts2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}.card h3{font-size:12px;margin:0 0 10px;font-weight:750}.chartbox{height:195px;position:relative}.charts4 .chartbox{height:165px}.filters{display:flex;flex-direction:column;gap:11px}.field{margin-top:9px}.field label{display:block;font-size:10px;font-weight:800;color:#9db4d0;margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}.field select,.field input{width:100%;padding:8px;border:1px solid #29435e;border-radius:6px;background:#0a1a2b;color:#e6f0ff}.insight{display:flex;gap:8px;margin:13px 0;font-size:11px;color:#c3d4e9;line-height:1.5}.ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#061321;flex-shrink:0;font-weight:900}.tablecard{padding:0;overflow:hidden}.tablehead{padding:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}.tablewrap{max-height:390px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}th{position:sticky;top:0;background:#152b43;text-align:left;color:#a9bfd9;font-size:9px;text-transform:uppercase}td,th{padding:9px 10px;border-bottom:1px solid #1c344d}tbody tr:hover{background:#132a42}.pill{border-radius:99px;padding:4px 8px;font-size:9px;font-weight:850;display:inline-block}.open{background:#5b1f31;color:#ff8290}.closed{background:#104638;color:#55e8b4}.sev{background:#523c1a;color:#ffd17b}.note{font-size:10px;color:#819ab7}.datepanel{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px;margin-bottom:12px}.datepanel .field{margin-top:0}.datepanel .field label{font-size:10px}.dateactions{display:flex;gap:8px;align-items:end}.comparegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.comparebox{background:#0a1a2b;border:1px solid #203b59;border-radius:8px;padding:12px}.comparebox .label{font-size:11px;color:#9bb1cc}.comparebox .num{font-size:21px}.comparebox .trend{font-size:11px}.positive{color:#ff8290}.negative{color:#55e8b4}.neutral{color:#9bb1cc}.error{display:none;background:#451b2a;border:1px solid #92354b;padding:10px;border-radius:7px;color:#ffc2cb;margin-bottom:10px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10243b 0,#071321 55%);color:var(--ink);font:13px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}.top{min-height:68px;background:linear-gradient(100deg,#07111f,#0b1b2d);border-bottom:1px solid #1d3048;display:flex;align-items:center;gap:14px;padding:10px 22px;color:#e8f1ff}.brandmark{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#1677ef,#19c9e8);display:grid;place-items:center;font-size:27px;box-shadow:0 0 24px #1685ff35}.brandtext strong{font-size:20px;letter-spacing:-.4px}.brandtext strong span{color:#64b7ff}.brandtext small{display:block;color:#91abc8;font-size:11px;margin-top:2px}.topmeta{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:10px;color:#90a8c5}.topmeta b{color:#e8f1ff}.live-dot,.side-mini i{width:7px;height:7px;border-radius:50%;background:#18d69b;display:inline-block;box-shadow:0 0 10px #18d69b70}.topdivider{height:24px;width:1px;background:#203852;margin:0 7px}.repo{padding:10px 22px;border-bottom:1px solid var(--line);color:#56a5ff;background:#091726;font-weight:700}.layout{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:calc(100vh - 88px)}aside.left{border-right:1px solid var(--line);padding:20px 10px;display:flex;flex-direction:column;gap:6px;background:#081624}aside.left a{padding:11px 12px;border-radius:7px;color:#9db3cd;text-decoration:none;font-weight:650}aside.left a:hover,aside.left a.active{background:#153456;color:#62b1ff;border-left:3px solid var(--blue)}.side-label{font-size:9px;letter-spacing:1.5px;color:#607c9c;padding:4px 12px 9px}.side-mini{margin:22px 2px 0;padding:12px 10px;border:1px solid #203b59;border-radius:8px;background:#0b1b2d}.side-mini b{display:block;font-size:9px;letter-spacing:.7px;color:#6f8bab;margin-bottom:10px}.side-mini span{display:block;font-size:11px;color:#c7d9ed}.side-mini small{display:block;color:#829bb8;font-size:9px;line-height:1.5;margin-top:7px}.sidefoot{margin-top:auto;padding:12px;color:var(--muted);font-size:11px;line-height:1.8}main{padding:18px;min-width:0}.heading{display:flex;align-items:center;gap:13px;margin-bottom:16px;flex-wrap:wrap}.shield{width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,#1677ef,#19c9e8);display:grid;place-items:center;font-size:25px}.heading h1{font-size:24px;margin:0}.heading p{color:var(--muted);margin:4px 0 0}.headright{margin-left:auto;display:flex;gap:9px}.btn{border:1px solid #28547d;border-radius:7px;padding:9px 12px;background:#1266c3;color:white;font-weight:750;cursor:pointer}.btn.secondary{background:#10243a;border-color:#29435e}.btn:disabled{opacity:.6;cursor:wait}.content{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:13px}.primary{min-width:0}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:12px}.card{background:linear-gradient(145deg,#10233a,#0b1b2c);border:1px solid #203b59;border-radius:9px;padding:13px;min-width:0;box-shadow:0 8px 22px #0002}.kpi{display:flex;align-items:center;gap:11px;min-height:98px}.bubble{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;color:white;font-size:20px;flex-shrink:0;box-shadow:0 0 20px #ffffff12}.red{background:linear-gradient(135deg,#ff4a5f,#c91f47)}.orange{background:linear-gradient(135deg,#ffb347,#f97316)}.green{background:linear-gradient(135deg,#20d69a,#059669)}.blue{background:linear-gradient(135deg,#5ab4ff,#1677ef)}.label{color:#9bb1cc;font-size:12px}.num{font-size:27px;font-weight:850;margin:4px 0}.trend{font-size:10px;color:#829bb8}.charts3{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:11px;margin-bottom:11px}.charts4{display:grid;grid-template-columns:1.25fr .9fr .9fr .8fr;gap:11px;margin-bottom:11px}.charts2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}.card h3{font-size:12px;margin:0 0 10px;font-weight:750}.chartbox{height:195px;position:relative}.charts4 .chartbox{height:165px}.filters{display:flex;flex-direction:column;gap:11px}.field{margin-top:9px}.field label{display:block;font-size:10px;font-weight:800;color:#9db4d0;margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}.field select,.field input{width:100%;padding:8px;border:1px solid #29435e;border-radius:6px;background:#0a1a2b;color:#e6f0ff}.insight{display:flex;gap:8px;margin:13px 0;font-size:11px;color:#c3d4e9;line-height:1.5}.ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#061321;flex-shrink:0;font-weight:900}.tablecard{padding:0;overflow:hidden}.tablehead{padding:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}.tablewrap{max-height:390px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}th{position:sticky;top:0;background:#152b43;text-align:left;color:#a9bfd9;font-size:9px;text-transform:uppercase}td,th{padding:9px 10px;border-bottom:1px solid #1c344d}tbody tr:hover{background:#132a42}.pill{border-radius:99px;padding:4px 8px;font-size:9px;font-weight:850;display:inline-block}.open{background:#5b1f31;color:#ff8290}.closed{background:#104638;color:#55e8b4}.sev{background:#523c1a;color:#ffd17b}.note{font-size:10px;color:#819ab7}.datepanel{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:10px;margin-bottom:12px}.datepanel .field{margin-top:0}.datepanel .field label{font-size:10px}.dateactions{display:flex;gap:8px;align-items:end}.comparegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.comparebox{background:#0a1a2b;border:1px solid #203b59;border-radius:8px;padding:12px}.comparebox .label{font-size:11px;color:#9bb1cc}.comparebox .num{font-size:21px}.comparebox .trend{font-size:11px}.positive{color:#ff8290}.negative{color:#55e8b4}.neutral{color:#9bb1cc}.error{display:none;background:#451b2a;border:1px solid #92354b;padding:10px;border-radius:7px;color:#ffc2cb;margin-bottom:10px}
 @media(max-width:1250px){.content{grid-template-columns:1fr}.filters{display:grid;grid-template-columns:repeat(3,1fr)}.charts4{grid-template-columns:repeat(2,1fr)}}@media(max-width:850px){.layout{grid-template-columns:1fr}aside.left{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.charts3{grid-template-columns:1fr}.headright{margin-left:0}.topmeta{flex-wrap:wrap;justify-content:flex-end}}@media(max-width:520px){main{padding:10px}.datepanel,.comparegrid,.kpis,.charts4,.charts2,.filters{grid-template-columns:1fr}.heading h1{font-size:20px}.search{display:none}}
 
 /* ===== PREMIUM NOC COMMAND CENTER REFRESH ===== */
@@ -63,7 +63,7 @@ main{padding:22px 24px 28px;max-width:1900px;width:100%;margin:0 auto}
 .chartbox{height:218px}
 .charts4 .chartbox{height:210px}
 .charts2 .chartbox{height:230px}
-.datepanel{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.datepanel{grid-template-columns:repeat(2,minmax(180px,1fr));gap:12px}
 .datepanel .field label{font-size:9px}
 #applyDates{min-height:35px}
 .comparegrid{gap:12px}
@@ -130,15 +130,7 @@ tbody tr:hover{background:#1a3c5b66}
 <section class="card" style="margin-bottom:12px"><h3>▦ &nbsp; Date Range Filter</h3><div class="datepanel">
 <div class="field"><label for="fromDate">From Date</label><input type="date" id="fromDate"></div>
 <div class="field"><label for="toDate">To Date</label><input type="date" id="toDate"></div>
-<div class="field"><label for="compareFromDate">Compare From Date</label><input type="date" id="compareFromDate"></div>
-<div class="field"><label for="compareToDate">Compare To Date</label><input type="date" id="compareToDate"></div>
 </div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="applyDates">Apply Date Range</button><button class="btn secondary" id="resetDates">Clear Date Range</button><span class="note" id="dateStatus" style="align-self:center">Filter tanggal menggunakan kolom Time Open.</span></div></section>
-<section class="card" style="margin-bottom:12px"><h3>↔ &nbsp; Period Comparison</h3><div class="comparegrid">
-<div class="comparebox"><div class="label">Total Incidents</div><div class="num" id="cmpTotal">—</div><div class="trend" id="cmpTotalDelta">Pilih periode pembanding</div></div>
-<div class="comparebox"><div class="label">Open Incidents</div><div class="num" id="cmpOpen">—</div><div class="trend" id="cmpOpenDelta">Pilih periode pembanding</div></div>
-<div class="comparebox"><div class="label">Closed Incidents</div><div class="num" id="cmpClosed">—</div><div class="trend" id="cmpClosedDelta">Pilih periode pembanding</div></div>
-<div class="comparebox"><div class="label">Avg. MTTR</div><div class="num" id="cmpMttr">—</div><div class="trend" id="cmpMttrDelta">Pilih periode pembanding</div></div>
-</div><div class="chartbox" style="height:230px;margin-top:12px"><canvas id="comparisonChart"></canvas></div><div class="note" id="compareStatus">Atur Compare From Date dan Compare To Date untuk melihat perbandingan.</div></section>
 <div class="content"><div class="primary">
 <section class="kpis">
 <div class="card kpi"><div class="bubble blue">▤</div><div><div class="label">Number of SQDT</div><div class="num" id="total">—</div><div class="trend">Total insiden terfilter</div></div></div>
@@ -307,61 +299,6 @@ function filtered(source = all, useMainDates = true) {
     (!$("branchFilter").value || r.branch === $("branchFilter").value)
   );
 }
-function summarize(rows) {
-  const op = rows.filter(r => !isClosed(r));
-  const cl = rows.filter(isClosed);
-  const mts = rows.map(r => num(r.mttr)).filter(v => v !== null && v >= 0);
-  return { total: rows.length, open: op.length, closed: cl.length,
-    mttr: mts.length ? mts.reduce((a,b)=>a+b,0)/mts.length : null };
-}
-function setDelta(id, current, previous, suffix = "") {
-  const el = $(id);
-  if (current === null || previous === null || !Number.isFinite(current) || !Number.isFinite(previous)) {
-    el.textContent = "Tidak cukup data untuk dibandingkan"; el.className = "trend neutral"; return;
-  }
-  const delta = current - previous;
-  const pct = previous === 0 ? (current === 0 ? "0.0" : "—") : ((delta / Math.abs(previous)) * 100).toFixed(1);
-  const sign = delta > 0 ? "+" : "";
-  el.textContent = `${sign}${delta.toFixed(suffix ? 2 : 0)}${suffix} (${pct === "—" ? pct : sign + pct + "%"}) vs pembanding`;
-  // For incident counts, increases are highlighted; this is descriptive, not a quality judgment.
-  el.className = "trend " + (delta > 0 ? "positive" : delta < 0 ? "negative" : "neutral");
-}
-function renderComparison() {
-  const cf = $("compareFromDate").value, ct = $("compareToDate").value;
-  const status = $("compareStatus");
-  if (!cf || !ct) {
-    ["cmpTotal","cmpOpen","cmpClosed","cmpMttr"].forEach(id => $(id).textContent = "—");
-    ["cmpTotalDelta","cmpOpenDelta","cmpClosedDelta","cmpMttrDelta"].forEach(id => { $(id).textContent = "Pilih periode pembanding"; $(id).className = "trend neutral"; });
-    status.textContent = "Atur Compare From Date dan Compare To Date untuk melihat perbandingan.";
-    if (charts.comparisonChart) { charts.comparisonChart.destroy(); delete charts.comparisonChart; }
-    return;
-  }
-  if (cf > ct) { status.textContent = "Compare From Date tidak boleh melewati Compare To Date."; return; }
-  const compareRows = filtered(all, false).filter(r => r.d && dateKey(r.d) >= cf && dateKey(r.d) <= ct);
-  const a = summarize(filtered());
-  const b = summarize(compareRows);
-  $("cmpTotal").textContent = b.total.toLocaleString("id-ID");
-  $("cmpOpen").textContent = b.open.toLocaleString("id-ID");
-  $("cmpClosed").textContent = b.closed.toLocaleString("id-ID");
-  $("cmpMttr").textContent = b.mttr === null ? "—" : b.mttr.toFixed(2);
-  setDelta("cmpTotalDelta", a.total, b.total);
-  setDelta("cmpOpenDelta", a.open, b.open);
-  setDelta("cmpClosedDelta", a.closed, b.closed);
-  setDelta("cmpMttrDelta", a.mttr, b.mttr, "");
-  if (charts.comparisonChart) charts.comparisonChart.destroy();
-  charts.comparisonChart = new Chart($("comparisonChart"), {
-    type: "bar",
-    data: { labels: ["Total Incidents", "Open Incidents", "Closed Incidents"], datasets: [
-      { label: "Periode Utama", data: [a.total, a.open, a.closed], backgroundColor: "#3697ff" },
-      { label: "Periode Pembanding", data: [b.total, b.open, b.closed], backgroundColor: "#19c995" }
-    ]},
-    options: { responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{position:"bottom",labels:{color:"#a9bfd9",boxWidth:10,font:{size:10}}} },
-      scales:{ x:{grid:{color:"#1c344d"},ticks:{color:"#9bb1cc"}}, y:{beginAtZero:true,grid:{color:"#1c344d"},ticks:{color:"#9bb1cc",precision:0}} }
-    }
-  });
-  status.textContent = `Periode utama: ${$("fromDate").value || "semua tanggal"} s.d. ${$("toDate").value || "semua tanggal"} (${a.total} insiden); periode pembanding: ${cf} s.d. ${ct} (${b.total} insiden). Perbandingan memakai pilihan filter kategori/search yang sama pada kedua periode.`;
-}
 function render() {
   const from = $("fromDate").value, to = $("toDate").value;
   if (from && to && from > to) {
@@ -451,7 +388,6 @@ function render() {
     <button type="button" data-page="${tablePage - 1}" ${tablePage <= 1 ? "disabled" : ""}>← Prev</button>
     <span>Page ${tablePage} / ${pageCount}</span>
     <button type="button" data-page="${tablePage + 1}" ${tablePage >= pageCount ? "disabled" : ""}>Next →</button>`;
-  renderComparison();
 }
 
 /* Mengambil satu halaman dari Apps Script dengan JSONP. */
@@ -625,15 +561,12 @@ $("tablePagination").addEventListener("click", event => {
 $("refresh").onclick = load;
 $("applyDates").onclick = () => {
   const f = $("fromDate").value, t = $("toDate").value;
-  const cf = $("compareFromDate").value, ct = $("compareToDate").value;
   if (f && t && f > t) { showError("From Date tidak boleh melewati To Date."); return; }
-  if (cf && ct && cf > ct) { showError("Compare From Date tidak boleh melewati Compare To Date."); return; }
   $("error").style.display = "none";
   tablePage = 1;
   render();
 };
 $("resetDates").onclick = () => {
-  ["fromDate","toDate","compareFromDate","compareToDate"].forEach(id => $(id).value = "");
   $("error").style.display = "none";
   tablePage = 1;
   render();
