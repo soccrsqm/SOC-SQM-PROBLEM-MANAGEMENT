@@ -145,7 +145,7 @@ tbody tr:hover{background:#1a3c5b66}
 <section class="charts2" id="reports"><div class="card"><h3>By RCA</h3><div class="chartbox"><canvas id="rca"></canvas></div></div><div class="card"><h3>Traffic Loss by Region</h3><div class="chartbox"><canvas id="traffic"></canvas></div></div></section>
 <section class="card tablecard" id="incidents"><div class="tablehead"><div><h3 style="margin:0">▦ &nbsp; Incident Database</h3><div class="note" id="rowCount">Menunggu data…</div></div><div class="tabletools"><span class="note">Pencarian terpusat melalui filter SQDT di atas</span><div id="tablePagination" class="pagination"></div></div></div><div class="tablewrap"><table><thead><tr><th>Time Open</th><th>Service Incident Case</th><th>Severity</th><th>Status</th><th>Branch / Node</th><th>Kabupaten</th><th>Region</th><th>Circle</th><th>RCA</th><th>MTTR</th><th>MTTD</th><th>Traffic Loss (TB)</th><th>Achievement CESO</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
 </div>
-<aside class="filters" id="filters"><div class="card"><h3>▽ &nbsp; Filter & Options</h3><div class="field"><label>SQDT / Search ID</label><input id="sqdtSearch" placeholder="SQDT-…"></div><div class="field"><label>Severity</label><select id="severityFilter"><option value="">All</option></select></div><div class="field"><label>Region</label><select id="regionFilter"><option value="">All</option></select></div><div class="field"><label>Status</label><select id="statusFilter"><option value="">All</option></select></div><div class="field"><label>Circle</label><select id="circleFilter"><option value="">All</option></select></div><div class="field"><label>RCA</label><select id="rcaFilter"><option value="">All</option></select></div><div class="field"><label>Branch / Node</label><select id="branchFilter"><option value="">All</option></select></div><div class="field"><button class="btn" id="reset" style="width:100%">Reset Filters</button></div></div>
+<aside class="filters" id="filters"><div class="card"><h3>▽ &nbsp; Filter & Options</h3><div class="field"><label>SQDT / Search ID</label><input id="sqdtSearch" placeholder="SQDT-…"></div><div class="field"><label>Severity</label><select id="severityFilter"><option value="">All</option></select></div><div class="field"><label>Region</label><select id="regionFilter"><option value="">All</option></select></div><div class="field"><label>Status</label><select id="statusFilter"><option value="">All</option></select></div><div class="field"><label>Circle</label><select id="circleFilter"><option value="">All</option></select></div><div class="field"><label>RCA</label><select id="rcaFilter"><option value="">All</option></select></div><div class="field"><button class="btn" id="reset" style="width:100%">Reset Filters</button></div></div>
 <div class="card"><h3>♧ &nbsp; Insights</h3><div class="insight"><span class="ic" style="background:#ffbd32">!</span><span id="i1">Insight akan dihitung dari data.</span></div><div class="insight"><span class="ic" style="background:#19c995">↻</span><span id="i2">Rata-rata MTTR akan ditampilkan.</span></div><div class="insight"><span class="ic" style="background:#3697ff">⌖</span><span id="i3">Region dengan incident terbanyak.</span></div></div>
 <div class="card note">◉ &nbsp; <b>SQDT Problem Management</b><br><br>Dark · Responsive · Live Google Sheets</div></aside>
 </div>
@@ -385,7 +385,6 @@ function filtered(source = all, useMainDates = true) {
       )) &&
     (!$("statusFilter").value || r.status === $("statusFilter").value) &&
     (!$("rcaFilter").value || r.rca === $("rcaFilter").value) &&
-    (!$("branchFilter").value || r.branch === $("branchFilter").value)
   );
 }
 function render() {
@@ -606,7 +605,6 @@ async function load() {
     refreshGeoFilterOptions();
     fill("statusFilter", uniq(all.map(r=>r.status)));
     fill("rcaFilter", uniq(all.map(r=>r.rca)));
-    fill("branchFilter", uniq(all.map(r=>r.branch)));
 
     render();
     const stamp = new Date().toLocaleString("id-ID");
@@ -635,7 +633,7 @@ async function load() {
   }
 }
 
-["sqdtSearch","severityFilter","regionFilter","statusFilter","circleFilter","rcaFilter","branchFilter"]
+["sqdtSearch","severityFilter","regionFilter","statusFilter","circleFilter","rcaFilter"]
   .forEach(id => $(id).addEventListener("input", () => {
     tablePage = 1;
     if (id === "regionFilter" || id === "circleFilter") refreshGeoFilterOptions(id);
@@ -663,7 +661,7 @@ $("resetDates").onclick = () => {
   render();
 };
 $("reset").onclick = () => {
-  ["sqdtSearch","severityFilter","regionFilter","statusFilter","circleFilter","rcaFilter","branchFilter"]
+  ["sqdtSearch","severityFilter","regionFilter","statusFilter","circleFilter","rcaFilter"]
     .forEach(id => $(id).value = "");
   tablePage = 1;
   render();
