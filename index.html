@@ -176,14 +176,53 @@ const uniq = a => [...new Set(a.map(s).filter(Boolean))].sort();
 function splitComma(value) {
   return [...new Set(String(value ?? "").split(/[,，]/).map(v => v.trim()).filter(Boolean))];
 }
+// Master mapping resmi Circle -> Region. Satu Circle dapat memiliki beberapa Region.
+const CIRCLE_REGION_MAP = {
+  "KALISUMAPA": ["MAPA","KALIMANTAN","SULAWESI"],
+  "KALISUMAPA_3ID": ["MAPA_3ID","SULAWESI_3ID","KALIMANTAN_3ID"],
+  "SUMATERA": ["SOUTHERN SUMATERA","NORTHERN SUMATERA","CENTRAL SUMATERA"],
+  "SUMATERA_3ID": ["NORTHERN SUMATERA_3ID","CENTRAL SUMATERA_3ID","SOUTHERN SUMATERA_3ID"],
+  "JAVA": ["EAST JAVA","CENTRAL JAVA","BALI NUSRA"],
+  "JAVA_3ID": ["EAST JAVA_3ID","CENTRAL JAVA_3ID","BALI NUSRA_3ID"],
+  "JAKARTA RAYA": ["INNER JAKARTA","OUTER JAKARTA","WEST JAVA"],
+  "JAKARTA RAYA_3ID": ["OUTER JAKARTA_3ID","INNER JAKARTA_3ID","WEST JAVA_3ID"]
+};
 function pairRegionCircle(regionValue, circleValue) {
-  const regions = String(regionValue ?? "").split(/[,，]/).map(v=>v.trim()).filter(Boolean);
-  const circles = String(circleValue ?? "").split(/[,，]/).map(v=>v.trim()).filter(Boolean);
+  const sourceRegions = splitComma(regionValue);
+  const sourceCircles = splitComma(circleValue);
   const pairs = [];
-  for (let i=0; i<Math.max(regions.length,circles.length); i++) {
-    pairs.push({region:regions[i] || "", circle:circles[i] || ""});
-  }
+  sourceCircles.forEach(circle => {
+    const mappedRegions = CIRCLE_REGION_MAP[circle] || [];
+    // Jika rawdata berisi Region, gunakan irisan dengan master map.
+    // Jika tidak ada Region yang cocok, jangan membuat pasangan palsu.
+    const matches = sourceRegions.length
+      ? mappedRegions.filter(region => sourceRegions.includes(region))
+      : mappedRegions;
+    matches.forEach(region => pairs.push({circle,region}));
+  });
   return pairs;
+}
+function getAllowedGeoValues(rows, field, oppositeValue) {
+  const values = new Set();
+  rows.forEach(row => (row.regionCirclePairs || []).forEach(pair => {
+    if (!oppositeValue || pair[field === "region" ? "circle" : "region"] === oppositeValue) {
+      if (pair[field]) values.add(pair[field]);
+    }
+  }));
+  return [...values].sort((a,b)=>a.localeCompare(b));
+}
+function refreshGeoFilterOptions(changedField) {
+  const regionSelect = $("regionFilter");
+  const circleSelect = $("circleFilter");
+  const selectedRegion = regionSelect.value;
+  const selectedCircle = circleSelect.value;
+  const regionValues = getAllowedGeoValues(all,"region",selectedCircle);
+  const circleValues = getAllowedGeoValues(all,"circle",selectedRegion);
+  fill("regionFilter",regionValues);
+  fill("circleFilter",circleValues);
+  // Jika pilihan lawan sudah tidak valid setelah perubahan, kosongkan.
+  if (selectedRegion && !regionValues.includes(selectedRegion)) regionSelect.value = "";
+  if (selectedCircle && !circleValues.includes(selectedCircle)) circleSelect.value = "";
 }
 function buildBreakdowns(rows) {
   const regions = new Map(), circles = new Map(), status = new Map(), traffic = new Map();
@@ -339,9 +378,12 @@ function filtered(source = all, useMainDates = true) {
     (!to || (r.d && dateKey(r.d) <= to)) &&
     (!q || [r.id,r.sev,r.status,r.branch,r.kab,r.region,r.circle,r.rca].join(" ").toLowerCase().includes(q)) &&
     (!$("severityFilter").value || r.sev === $("severityFilter").value) &&
-    (!$("regionFilter").value || (r.regionCirclePairs || []).some(p=>p.region === $("regionFilter").value)) &&
+    (!( $("regionFilter").value || $("circleFilter").value ) ||
+      (r.regionCirclePairs || []).some(p =>
+        (!$("regionFilter").value || p.region === $("regionFilter").value) &&
+        (!$("circleFilter").value || p.circle === $("circleFilter").value)
+      )) &&
     (!$("statusFilter").value || r.status === $("statusFilter").value) &&
-    (!$("circleFilter").value || (r.regionCirclePairs || []).some(p=>p.circle === $("circleFilter").value)) &&
     (!$("rcaFilter").value || r.rca === $("rcaFilter").value) &&
     (!$("branchFilter").value || r.branch === $("branchFilter").value)
   );
@@ -561,9 +603,8 @@ async function load() {
     }
 
     fill("severityFilter", uniq(all.map(r=>r.sev)));
-    fill("regionFilter", uniq(all.flatMap(r=>(r.regionCirclePairs||[]).map(p=>p.region))));
+    refreshGeoFilterOptions();
     fill("statusFilter", uniq(all.map(r=>r.status)));
-    fill("circleFilter", uniq(all.flatMap(r=>(r.regionCirclePairs||[]).map(p=>p.circle))));
     fill("rcaFilter", uniq(all.map(r=>r.rca)));
     fill("branchFilter", uniq(all.map(r=>r.branch)));
 
@@ -595,7 +636,11 @@ async function load() {
 }
 
 ["sqdtSearch","severityFilter","regionFilter","statusFilter","circleFilter","rcaFilter","branchFilter"]
-  .forEach(id => $(id).addEventListener("input", () => { tablePage = 1; render(); }));
+  .forEach(id => $(id).addEventListener("input", () => {
+    tablePage = 1;
+    if (id === "regionFilter" || id === "circleFilter") refreshGeoFilterOptions(id);
+    render();
+  }));
 $("tablePagination").addEventListener("click", event => {
   const button = event.target.closest("button[data-page]");
   if (!button || button.disabled) return;
