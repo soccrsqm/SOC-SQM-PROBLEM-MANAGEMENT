@@ -336,7 +336,12 @@ function dedupeIncidents(rows) {
     current._sourceRows++;
     current.region = splitComma([current.region,row.region].filter(Boolean).join(", ")).join(", ") || "Unknown";
     current.circle = splitComma([current.circle,row.circle].filter(Boolean).join(", ")).join(", ") || "Unknown";
-    current.regionCirclePairs = pairRegionCircle(current.region,current.circle);
+    // Gabungkan pasangan yang sudah tervalidasi per baris; jangan membentuk
+    // pasangan silang baru hanya karena data duplikat digabung.
+    current.regionCirclePairs = [...new Map(
+      [...(current.regionCirclePairs||[]),...(row.regionCirclePairs||[])]
+        .map(p => [p.circle + "||" + p.region,p])
+    ).values()];
     // Atribut insiden (status, severity, RCA, MTTR, MTTD, traffic) tetap
     // diambil dari record pertama agar baris duplikat tidak menggandakan nilai.
   });
