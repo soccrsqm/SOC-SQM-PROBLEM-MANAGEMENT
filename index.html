@@ -174,7 +174,7 @@ const uniq = a => [...new Set(a.map(s).filter(Boolean))].sort();
 
 // Pecah daftar comma dan pertahankan pasangan Region-Circle berdasarkan urutan.
 function splitComma(value) {
-  return [...new Set(String(value ?? "").split(/[,，]/).map(v => v.trim()).filter(Boolean))];
+  return [...new Set(String(value ?? "").split(/[,，]/).map(v => v.trim().toUpperCase()).filter(Boolean))];
 }
 // Master mapping resmi Circle -> Region. Satu Circle dapat memiliki beberapa Region.
 const CIRCLE_REGION_MAP = {
@@ -193,14 +193,13 @@ function pairRegionCircle(regionValue, circleValue) {
   const pairs = [];
   sourceCircles.forEach(circle => {
     const mappedRegions = CIRCLE_REGION_MAP[circle] || [];
-    // Jika rawdata berisi Region, gunakan irisan dengan master map.
-    // Jika tidak ada Region yang cocok, jangan membuat pasangan palsu.
+    // Pasangan hanya sah jika Region ada di rawdata dan master mapping.
     const matches = sourceRegions.length
       ? mappedRegions.filter(region => sourceRegions.includes(region))
-      : mappedRegions;
+      : [];
     matches.forEach(region => pairs.push({circle,region}));
   });
-  return pairs;
+  return [...new Map(pairs.map(p => [p.circle + "||" + p.region,p])).values()];
 }
 function getAllowedGeoValues(rows, field, oppositeValue) {
   const values = new Set();
@@ -322,6 +321,27 @@ function norm(r) {
   };
 }
 function isClosed(r) { return /CLOSED|CLOSE|RESOLVED|COMPLETE/.test(r.status); }
+
+// Satu nomor SQDT adalah satu insiden. Jika sumber mengulang SQDT,
+// gabungkan daftar area unik tanpa menggandakan hitungan KPI atau grafik.
+function dedupeIncidents(rows) {
+  const grouped = new Map();
+  rows.forEach((row,index) => {
+    const key = row.id ? "ID:" + row.id.trim().toUpperCase() : "__ROW:" + index;
+    if (!grouped.has(key)) {
+      grouped.set(key,{...row,_sourceRows:1});
+      return;
+    }
+    const current = grouped.get(key);
+    current._sourceRows++;
+    current.region = splitComma([current.region,row.region].filter(Boolean).join(", ")).join(", ") || "Unknown";
+    current.circle = splitComma([current.circle,row.circle].filter(Boolean).join(", ")).join(", ") || "Unknown";
+    current.regionCirclePairs = pairRegionCircle(current.region,current.circle);
+    // Atribut insiden (status, severity, RCA, MTTR, MTTD, traffic) tetap
+    // diambil dari record pertama agar baris duplikat tidak menggandakan nilai.
+  });
+  return [...grouped.values()];
+}
 function num(v) {
   let raw = String(v ?? "").trim();
   if (!raw) return null;
@@ -384,7 +404,7 @@ function filtered(source = all, useMainDates = true) {
         (!$("circleFilter").value || p.circle === $("circleFilter").value)
       )) &&
     (!$("statusFilter").value || r.status === $("statusFilter").value) &&
-    (!$("rcaFilter").value || r.rca === $("rcaFilter").value) &&
+    (!$("rcaFilter").value || r.rca === $("rcaFilter").value)
   );
 }
 function render() {
@@ -595,7 +615,7 @@ async function load() {
 
   try {
     const records = await fetchAllSheetData();
-    all = records.map(norm).filter(r => r.id || r.sev || r.region);
+    all = dedupeIncidents(records.map(norm).filter(r => r.id || r.sev || r.region));
 
     if (!all.length) {
       throw new Error("Tidak ada data insiden yang dapat ditampilkan.");
@@ -612,7 +632,7 @@ async function load() {
     $("apiStatus").style.color = "#19c995";
     $("lastUpdated").textContent = stamp;
     $("rowCount").textContent =
-      `Menampilkan ${Math.min(500,filtered().length).toLocaleString("id-ID")} dari ${filtered().length.toLocaleString("id-ID")} baris terfilter · total data dimuat ${all.length.toLocaleString("id-ID")} · diperbarui ${stamp}`;
+      `Menampilkan ${Math.min(500,filtered().length).toLocaleString("id-ID")} dari ${filtered().length.toLocaleString("id-ID")} SQDT unik · total SQDT unik ${all.length.toLocaleString("id-ID")} · diperbarui ${stamp}`;
 
     const diagnostics = buildBreakdowns(all);
     console.log("SQDT API berhasil:", {
